@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GHOBAD KALANTARI | Forex Dashboard</title>
+<style>
+:root{--bg:#090d16;--panel:#111827;--panel2:#0d1421;--line:#202b3d;--muted:#91a0b7;--text:#eef3fb;--green:#19c995;--red:#ff647c;--gold:#e7bd69;--blue:#6aa9ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif}
+header{height:72px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:#0b111d;position:sticky;top:0;z-index:5}
+.brand{font-weight:800;letter-spacing:1.2px;font-size:17px}.brand span{color:var(--gold)}
+nav{display:flex;gap:22px;color:var(--muted);font-size:13px}nav a{color:inherit;text-decoration:none}nav a:hover{color:white}
+.status{font-size:11px;color:var(--green);border:1px solid #185744;background:#0c241f;padding:8px 11px;border-radius:20px}
+.wrap{max-width:1450px;margin:auto;padding:22px}.welcome{display:flex;justify-content:space-between;align-items:end;margin-bottom:20px}.eyebrow{color:var(--gold);font-size:11px;letter-spacing:2px}.welcome h1{font-size:25px;margin:8px 0}.welcome p{color:var(--muted);font-size:12px;margin:0}
+.grid{display:grid;grid-template-columns: minmax(0,1fr) 310px;gap:16px}.maincol,.sidecol{display:grid;gap:16px;align-content:start}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.card,.panel{background:linear-gradient(145deg,#131d2d,#0f1725);border:1px solid var(--line);border-radius:13px}
+.card{padding:15px}.card .label{font-size:11px;color:var(--muted)}.card .value{font-size:20px;font-weight:700;margin:10px 0 6px;direction:ltr;text-align:right}.up{color:var(--green)}.down{color:var(--red)}.small{font-size:11px;color:var(--muted)}
+.panel{padding:16px}.panelhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}.panelhead h2{font-size:14px;margin:0}.panelhead small{color:var(--muted);font-size:11px}
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.toolbar button,.toolbar select{background:#172337;border:1px solid #2a3a52;color:#dce7f7;border-radius:7px;padding:7px 10px;font-size:11px;cursor:pointer}.toolbar button.active{border-color:var(--gold);color:var(--gold)}
+.charttop{display:flex;align-items:center;gap:12px;margin-bottom:10px}.pair{font-size:19px;font-weight:bold;direction:ltr}.pairprice{direction:ltr;font-size:13px}.chartbox{height:340px;position:relative;background:linear-gradient(180deg,#0c1421,#0a111c);border:1px solid #1d2b40;border-radius:9px;overflow:hidden}.chartbox canvas{width:100%;height:100%;display:block}
+.chartfoot{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;margin-top:10px}
+.watchlist{width:100%;border-collapse:collapse;font-size:11px}.watchlist th{text-align:right;color:var(--muted);font-weight:400;padding:9px 5px;border-bottom:1px solid var(--line)}.watchlist td{padding:12px 5px;border-bottom:1px solid #1a2637}.watchlist tr{cursor:pointer}.watchlist tr:hover{background:#182438}.symbol{font-weight:bold;direction:ltr;text-align:right}.price{direction:ltr;text-align:right}
+.newsitem{padding:12px 0;border-bottom:1px solid var(--line)}.newsitem:last-child{border:0}.newsitem b{font-size:12px}.newsitem p{font-size:10px;color:var(--muted);line-height:1.8;margin:6px 0 0}
+.calcgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field label{display:block;color:var(--muted);font-size:10px;margin-bottom:7px}.field input,.field select{width:100%;background:#0b1422;border:1px solid #2a3a52;color:white;padding:10px;border-radius:7px;outline:none}.result{margin-top:12px;padding:12px;background:#0b1422;border:1px solid var(--line);border-radius:8px;font-size:12px}.disclaimer{font-size:10px;line-height:1.9;color:#9aa8bb;background:#111b2b;border:1px solid #29364a;padding:12px;border-radius:9px}
+footer{text-align:center;color:#66758c;font-size:10px;padding:25px}
+@media(max-width:950px){.grid{grid-template-columns:1fr}.sidecol{grid-template-columns:1fr 1fr}.cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){header{padding:0 14px;height:62px}nav{display:none}.wrap{padding:14px}.welcome h1{font-size:19px}.cards{gap:8px}.card{padding:12px}.card .value{font-size:17px}.sidecol{grid-template-columns:1fr}.chartbox{height:270px}.panel{padding:12px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">GHOBAD <span>KALANTARI</span></div>
+  <nav><a href="#market">بازار</a><a href="#chart">نمودار</a><a href="#watchlist">واچ‌لیست</a><a href="#calculator">ماشین‌حساب</a></nav>
+  <div class="status" id="feedstatus">● در حال اتصال به قیمت بازار</div>
+</header>
+<main class="wrap">
+  <section class="welcome">
+    <div><div class="eyebrow">FOREX MARKET TERMINAL</div><h1>داشبورد بازار فارکس</h1><p>نمایی ساده و حرفه‌ای برای بررسی و یادگیری بازارهای مالی</p></div>
+    <div class="small" id="clock"></div>
+  </section>
+  <section class="cards" id="market">
+    <div class="card"><div class="label">EUR / USD</div><div class="value" id="eur">1.08425</div><div class="small up">▲ +0.24% امروز</div></div>
+    <div class="card"><div class="label">GBP / USD</div><div class="value" id="gbp">1.27180</div><div class="small down">▼ -0.12% امروز</div></div>
+    <div class="card"><div class="label">USD / JPY</div><div class="value" id="jpy">149.620</div><div class="small up">▲ +0.08% امروز</div></div>
+    <div class="card"><div class="label">GOLD / USD</div><div class="value" id="gold">2,034.60</div><div class="small up">▲ +0.31% امروز</div></div>
+  </section>
+  <div class="grid" style="margin-top:16px">
+    <section class="maincol">
+      <div class="panel" id="chart">
+        <div class="panelhead"><h2>نمودار قیمت</h2><div class="toolbar"><button class="active" data-tf="1H">1H</button><button data-tf="4H">4H</button><button data-tf="1D">1D</button><button data-tf="1W">1W</button></div></div>
+        <div class="charttop"><div class="pair" id="pairname">EUR/USD</div><div class="pairprice" id="chartprice">1.08425</div><div class="small up" id="chartchange">+0.24%</div></div>
+        <div class="chartbox"><canvas id="chartCanvas"></canvas></div>
+        <div class="chartfoot"><span>نمودار کندلی همچنان نمایشی است؛ قیمت‌های بالای صفحه از فید بازار دریافت می‌شوند.</span><span>O: 1.0838 &nbsp; H: 1.0861 &nbsp; L: 1.0829 &nbsp; C: 1.0842</span></div>
+      </div>
+      <div class="panel" id="watchlist">
+        <div class="panelhead"><h2>واچ‌لیست بازار</h2><small>برای دیدن نمودار، روی نماد بزن</small></div>
+        <table class="watchlist"><thead><tr><th>نماد</th><th>قیمت نمونه</th><th>تغییر</th><th>وضعیت</th></tr></thead><tbody id="watchrows"></tbody></table>
+      </div>
+    </section>
+    <aside class="sidecol">
+      <div class="panel">
+        <div class="panelhead"><h2>نمای کلی بازار</h2><small>Demo</small></div>
+        <div class="newsitem"><b>شاخص دلار (DXY)</b><p>نمایش شاخص دلار در این نسخه به‌صورت نمونه است.</p></div>
+        <div class="newsitem"><b>نوسان بازار</b><p>نوسان قیمت بخشی طبیعی از بازارهای مالی است؛ تصمیم‌گیری نیازمند بررسی و آموزش است.</p></div>
+        <div class="newsitem"><b>تقویم اقتصادی</b><p>در نسخه بعدی می‌توان تقویم رویدادهای اقتصادی را به منبع داده متصل کرد.</p></div>
+      </div>
+      <div class="panel" id="calculator">
+        <div class="panelhead"><h2>ماشین‌حساب آموزشی</h2><small>محاسبه فرضی</small></div>
+        <div class="calcgrid">
+          <div class="field"><label>موجودی فرضی ($)</label><input id="balance" type="number" value="1000" min="0"></div>
+          <div class="field"><label>ریسک فرضی (%)</label><input id="risk" type="number" value="1" min="0" max="100" step=".1"></div>
+          <div class="field"><label>حد ضرر (پیپ)</label><input id="stop" type="number" value="25" min="1"></div>
+          <div class="field"><label>ارزش هر پیپ ($)</label><input id="pip" type="number" value="10" min=".01" step=".01"></div>
+        </div>
+        <div class="result" id="calcresult">مقدار ریسک فرضی: <b>$10.00</b><br>حجم محاسباتی نمونه: <b>0.04 لات</b></div>
+        <div class="small" style="margin-top:9px">صرفاً محاسبه آموزشی است؛ برای معامله یا تصمیم مالی استفاده نکن.</div>
+      </div>
+      <div class="disclaimer">⚠️ این وب‌سایت فقط برای مشاهده و یادگیری است و امکان معامله ندارد. قیمت‌ها از یک فید عمومی و غیررسمی دریافت می‌شوند، ممکن است با قیمت کارگزاران تفاوت داشته باشند یا با تأخیر برسند. آخرین زمان دریافت را بررسی کن؛ نمودار کندلی این نسخه نمایشی است.</div>
+    </aside>
+  </div>
+</main>
+<footer>GHOBAD KALANTARI · FOREX LEARNING DASHBOARD · DEMO VERSION</footer>
+<script>
+const assets=[
+ {s:"EUR/USD",api:"EURUSD",p:1.08425,c:"—",cl:"",live:false},
+ {s:"GBP/USD",api:"GBPUSD",p:1.27180,c:"—",cl:"",live:false},
+ {s:"USD/JPY",api:"USDJPY",p:149.620,c:"—",cl:"",live:false},
+ {s:"AUD/USD",api:"AUDUSD",p:0.66120,c:"—",cl:"",live:false},
+ {s:"USD/CAD",api:"USDCAD",p:1.35210,c:"—",cl:"",live:false},
+ {s:"XAU/USD",api:"XAUUSD",p:2034.60,c:"—",cl:"",live:false}
+];
+let selected=assets[0], timeframe="1H";
+const fmt=(n,a=selected)=>a.s==="USD/JPY"?n.toFixed(3):a.s==="XAU/USD"?n.toFixed(2):n.toFixed(5);
+function renderRows(){
+ document.getElementById("watchrows").innerHTML=assets.map((a,i)=>`<tr data-i="${i}"><td class="symbol">${a.s}</td><td class="price">${fmt(a.p,a)}</td><td class="${a.cl}">${a.c}</td><td><span class="${a.live?'up':''}">${a.live?'● زنده':'○ انتظار'}</span></td></tr>`).join("");
+ document.querySelectorAll("#watchrows tr").forEach(tr=>tr.addEventListener("click",()=>selectAsset(+tr.dataset.i)));
+}
+function selectAsset(i){
+ selected=assets[i];document.getElementById("pairname").textContent=selected.s;
+ document.getElementById("chartprice").textContent=fmt(selected.p);
+ document.getElementById("chartchange").textContent=selected.c;
+ document.getElementById("chartchange").className="small "+selected.cl;
+ drawChart();
+}
+function updateTopCards(){
+ const map=[["EUR/USD","eur"],["GBP/USD","gbp"],["USD/JPY","jpy"],["XAU/USD","gold"]];
+ map.forEach(([sym,id])=>{let a=assets.find(x=>x.s===sym);document.getElementById(id).textContent=fmt(a.p,a);});
+}
+function pickNumber(obj,keys){
+ if(!obj||typeof obj!=="object")return null;
+ for(const k of keys){let v=obj[k];if(v!==undefined&&v!==null&&v!==""&&Number.isFinite(Number(v)))return Number(v);}
+ return null;
+}
+async function fetchQuote(a){
+ const response=await fetch("https://biquote.io/api/"+a.api,{cache:"no-store"});
+ if(!response.ok)throw new Error("HTTP "+response.status);
+ let raw=await response.json(),d=raw.data||raw.tick||raw.result||raw;
+ const bid=pickNumber(d,["bid","Bid"]),ask=pickNumber(d,["ask","Ask"]);
+ const mid=pickNumber(d,["mid","Mid","price","Price","last","Last","close","Close"]) ??
+   (bid!==null&&ask!==null?(bid+ask)/2:null);
+ if(mid===null)throw new Error("قیمت در پاسخ API پیدا نشد");
+ const previous=a.p;a.p=mid;a.bid=bid;a.ask=ask;a.live=true;
+ if(previous>0){let pct=(mid-previous)/previous*100;a.c=(pct>=0?"+":"")+pct.toFixed(3)+"%";a.cl=pct>=0?"up":"down";}
+ a.updatedAt=new Date();
+}
+async function refreshLivePrices(){
+ const status=document.getElementById("feedstatus");
+ try{
+   const results=await Promise.allSettled(assets.map(fetchQuote));
+   const ok=results.filter(x=>x.status==="fulfilled").length;
+   updateTopCards();renderRows();selectAsset(assets.indexOf(selected));
+   if(ok===assets.length){status.textContent="● دریافت قیمت‌ها فعال";status.style.color="var(--green)";}
+   else if(ok>0){status.textContent=`● داده دریافت شد: ${ok}/${assets.length}`;status.style.color="var(--gold)";}
+   else{status.textContent="● فید در دسترس نیست";status.style.color="var(--red)";}
+   const latest=assets.filter(a=>a.updatedAt).sort((a,b)=>b.updatedAt-a.updatedAt)[0];
+   if(latest)document.querySelector(".chartfoot span").textContent="آخرین دریافت: "+latest.updatedAt.toLocaleTimeString("fa-IR")+" · قیمت‌ها از فید عمومی Biquote؛ نمودار کندلی نمایشی است.";
+ }catch(e){status.textContent="● خطا در دریافت داده";status.style.color="var(--red)";}
+}
+function drawChart(){
+ const canvas=document.getElementById("chartCanvas"),ctx=canvas.getContext("2d"),box=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+ canvas.width=box.width*dpr;canvas.height=box.height*dpr;ctx.scale(dpr,dpr);
+ const w=box.width,h=box.height,pad={l:12,r:58,t:18,b:24},cw=w-pad.l-pad.r,ch=h-pad.t-pad.b;
+ ctx.strokeStyle="#1d2b40";ctx.lineWidth=1;ctx.font="10px Tahoma";ctx.fillStyle="#71829b";
+ for(let i=0;i<=5;i++){let y=pad.t+ch*i/5;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();ctx.fillText((selected.p+(2.5-i)*selected.p*.0007).toFixed(selected.s.includes("JPY")?3:selected.s.includes("XAU")?2:5),w-pad.r+7,y+3);}
+ let seed=selected.s.length*77+(timeframe.length*13),rand=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
+ let vals=[],v=selected.p;for(let i=0;i<48;i++){let o=v;v+=(rand()-.49)*selected.p*.00045;let c=v,hi=Math.max(o,c)+rand()*selected.p*.00016,lo=Math.min(o,c)-rand()*selected.p*.00016;vals.push({o,c,hi,lo});}
+ let min=Math.min(...vals.map(x=>x.lo)),max=Math.max(...vals.map(x=>x.hi)),Y=x=>pad.t+(max-x)/(max-min)*ch,step=cw/vals.length;
+ vals.forEach((x,i)=>{let xx=pad.l+i*step+step/2,up=x.c>=x.o;ctx.strokeStyle=up?"#19c995":"#ff647c";ctx.fillStyle=ctx.strokeStyle;ctx.beginPath();ctx.moveTo(xx,Y(x.hi));ctx.lineTo(xx,Y(x.lo));ctx.stroke();let top=Y(Math.max(x.o,x.c)),bot=Y(Math.min(x.o,x.c));ctx.fillRect(xx-step*.28,top,step*.56,Math.max(2,bot-top));});
+ ctx.fillStyle="#71829b";["09:00","12:00","15:00","18:00"].forEach((t,i)=>ctx.fillText(t,pad.l+cw*(i+1)/5-12,h-7));
+}
+document.querySelectorAll("[data-tf]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tf]").forEach(x=>x.classList.remove("active"));b.classList.add("active");timeframe=b.dataset.tf;drawChart()}));
+function calc(){let bal=Math.max(0,+document.getElementById("balance").value||0),risk=Math.max(0,+document.getElementById("risk").value||0),stop=Math.max(1,+document.getElementById("stop").value||1),pip=Math.max(.01,+document.getElementById("pip").value||.01);let amount=bal*risk/100,lot=amount/(stop*pip);document.getElementById("calcresult").innerHTML=`مقدار ریسک فرضی: <b>$${amount.toFixed(2)}</b><br>حجم محاسباتی نمونه: <b>${lot.toFixed(2)} لات</b>`;}
+["balance","risk","stop","pip"].forEach(id=>document.getElementById(id).addEventListener("input",calc));
+function tick(){let d=new Date();document.getElementById("clock").textContent=d.toLocaleDateString("fa-IR")+" · "+d.toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"});}
+renderRows();selectAsset(0);calc();tick();refreshLivePrices();setInterval(tick,1000);setInterval(refreshLivePrices,5000);window.addEventListener("resize",drawChart);
+</script>
+</body></html>
